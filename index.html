@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0,
+maximum-scale=1.0, user-scalable=no">
+
+<title>Escape the Mall 🏬</title>
+
+<style>
+
+* {
+    box-sizing:border-box;
+    -webkit-tap-highlight-color:transparent;
+}
+
+body {
+    margin:0;
+    min-height:100vh;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    background:#111827;
+    color:white;
+}
+
+button {
+    font:inherit;
+    border:none;
+    cursor:pointer;
+}
+
+.app {
+    max-width:850px;
+    margin:auto;
+    padding:18px;
+}
+
+header {
+    text-align:center;
+    padding:20px;
+}
+
+.logo {
+    font-size:42px;
+    font-weight:900;
+}
+
+.subtitle {
+    opacity:.6;
+}
+
+.stats {
+    display:flex;
+    gap:10px;
+    margin-top:18px;
+}
+
+.stat {
+    flex:1;
+    background:#1e293b;
+    border:1px solid #334155;
+    border-radius:15px;
+    padding:12px;
+}
+
+.label {
+    font-size:11px;
+    opacity:.5;
+}
+
+.value {
+    font-size:20px;
+    font-weight:900;
+}
+
+.screen {
+    display:none;
+}
+
+.screen.active {
+    display:block;
+}
+
+.card {
+    background:#1e293b;
+    border:1px solid #334155;
+    border-radius:25px;
+    padding:25px;
+}
+
+.card h1 {
+    font-size:30px;
+}
+
+.start {
+    width:100%;
+    padding:17px;
+    margin-top:15px;
+    border-radius:16px;
+    background:#38bdf8;
+    color:#06202c;
+    font-weight:900;
+}
+
+.location {
+    margin-top:20px;
+    padding:25px;
+    background:#172033;
+    border-radius:20px;
+}
+
+.location-icon {
+    font-size:65px;
+    text-align:center;
+}
+
+.location-name {
+    text-align:center;
+    font-size:27px;
+    font-weight:900;
+}
+
+.description {
+    opacity:.65;
+    line-height:1.5;
+    text-align:center;
+}
+
+.actions {
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:10px;
+    margin-top:20px;
+}
+
+.action {
+    padding:18px 10px;
+    border-radius:14px;
+    background:#334155;
+    color:white;
+    font-weight:800;
+}
+
+.action:active {
+    transform:scale(.96);
+}
+
+.inventory {
+    margin-top:20px;
+    padding:15px;
+    background:#0f172a;
+    border-radius:15px;
+}
+
+.clue {
+    margin-top:15px;
+    padding:15px;
+    background:#172033;
+    border-radius:14px;
+}
+
+.message {
+    text-align:center;
+    margin-top:18px;
+    min-height:25px;
+    font-weight:800;
+}
+
+.win {
+    text-align:center;
+}
+
+.big {
+    font-size:75px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<header>
+
+<div class="logo">
+🏬 ESCAPE THE MALL
+</div>
+
+<div class="subtitle">
+The mall is closing...
+</div>
+
+<div class="stats">
+
+<div class="stat">
+<div class="label">TIME</div>
+<div class="value" id="time">90</div>
+</div>
+
+<div class="stat">
+<div class="label">CLUES</div>
+<div class="value" id="clues">0</div>
+</div>
+
+<div class="stat">
+<div class="label">KEY</div>
+<div class="value" id="key">❌</div>
+</div>
+
+</div>
+
+</header>
+
+
+<section id="home"
+class="screen active">
+
+<div class="card"
+style="text-align:center;">
+
+<div style="font-size:70px;">
+🏬
+</div>
+
+<h1>
+THE MALL IS CLOSING!
+</h1>
+
+<p style="opacity:.65;line-height:1.5;">
+You stayed way too late.
+The security gates are closing.
+Find the clues, discover the key,
+and escape!
+</p>
+
+<button class="start"
+onclick="startGame()">
+
+🚨 ENTER THE MALL
+
+</button>
+
+</div>
+
+</section>
+
+
+<section id="game"
+class="screen">
+
+<div class="card">
+
+<div class="location">
+
+<div class="location-icon"
+id="locationIcon">
+🛍️
+</div>
+
+<div class="location-name"
+id="locationName">
+Mall Entrance
+</div>
+
+<p class="description"
+id="description">
+</p>
+
+</div>
+
+
+<div class="actions"
+id="actions">
+</div>
+
+
+<div class="inventory">
+
+<strong>🎒 Inventory</strong>
+
+<div id="inventory">
+Nothing yet.
+</div>
+
+</div>
+
+
+<div class="message"
+id="message">
+</div>
+
+</div>
+
+</section>
+
+
+<section id="win"
+class="screen">
+
+<div class="card win">
+
+<div class="big">
+🎉
+</div>
+
+<h1>
+YOU ESCAPED!
+</h1>
+
+<p>
+You escaped the mall before
+the doors locked!
+</p>
+
+<h2 id="finalTime">
+</h2>
+
+<button class="start"
+onclick="startGame()">
+
+🔄 PLAY AGAIN
+
+</button>
+
+<button class="start"
+style="background:#334155;color:white;"
+onclick="home()">
+
+🏠 HOME
+
+</button>
+
+</div>
+
+</section>
+
+
+<section id="lose"
+class="screen">
+
+<div class="card win">
+
+<div class="big">
+😵
+</div>
+
+<h1>
+TOO LATE!
+</h1>
+
+<p>
+The mall has closed.
+Better luck next time!
+</p>
+
+<button class="start"
+onclick="startGame()">
+
+🔄 TRY AGAIN
+
+</button>
+
+</div>
+
+</section>
+
+</div>
+
+
+<script>
+
+let time = 90;
+let timer;
+
+let location = "entrance";
+
+let clues = 0;
+let hasKey = false;
+
+let items = [];
+
+
+const locations = {
+
+entrance: {
+
+icon:"🛍️",
+
+name:"Mall Entrance",
+
+description:
+"The main doors are locked. You need to find another way through the mall.",
+
+actions:[
+
+["Go to Food Court","food"],
+
+["Go to Arcade","arcade"],
+
+["Go to Cinema","cinema"]
+
+]
+
+},
+
+food: {
+
+icon:"🍕",
+
+name:"Food Court",
+
+description:
+"The lights are still on. Something is glowing underneath a table.",
+
+actions:[
+
+["Search table","foodClue"],
+
+["Go to Entrance","entrance"],
+
+["Go to Arcade","arcade"]
+
+]
+
+},
+
+arcade: {
+
+icon:"🎮",
+
+name:"Arcade",
+
+description:
+"The machines are strangely still running. One machine has a flashing screen.",
+
+actions:[
+
+["Check arcade machine","arcadeClue"],
+
+["Go to Food Court","food"],
+
+["Go to Cinema","cinema"]
+
+]
+
+},
+
+cinema: {
+
+icon:"🎬",
+
+name:"Cinema",
+
+description:
+"All the theaters are empty. The ticket booth has something behind it.",
+
+actions:[
+
+["Search ticket booth","cinemaClue"],
+
+["Go to Arcade","arcade"],
+
+["Go to Entrance","entrance"]
+
+]
+
+},
+
+foodClue: {
+
+icon:"🔎",
+
+name:"Under the Table",
+
+description:
+"You found a strange note! It contains part of a code.",
+
+actions:[
+
+["Take clue","takeFood"],
+
+["Go back","food"]
+
+]
+
+},
+
+arcadeClue: {
+
+icon:"🕹️",
+
+name:"Arcade Machine",
+
+description:
+"The screen says: 'The key is where movies begin.'",
+
+actions:[
+
+["Remember clue","takeArcade"],
+
+["Go back","arcade"]
+
+]
+
+},
+
+cinemaClue: {
+
+icon:"🎟️",
+
+name:"Ticket Booth",
+
+description:
+"You found a small silver key!",
+
+actions:[
+
+["Take key","takeKey"],
+
+["Go back","cinema"]
+
+]
+
+}
+
+};
+
+
+function show(id) {
+
+document.querySelectorAll(".screen")
+.forEach(x=>x.classList.remove("active"));
+
+document.getElementById(id)
+.classList.add("active");
+
+}
+
+
+function startGame() {
+
+time=90;
+
+clues=0;
+
+hasKey=false;
+
+items=[];
+
+location="entrance";
+
+clearInterval(timer);
+
+update();
+
+show("game");
+
+render();
+
+timer=setInterval(()=>{
+
+time--;
+
+update();
+
+if(time<=0){
+
+clearInterval(timer);
+
+show("lose");
+
+}
+
+},1000);
+
+}
+
+
+function update() {
+
+document.getElementById("time")
+.textContent=time;
+
+document.getElementById("clues")
+.textContent=clues;
+
+document.getElementById("key")
+.textContent=
+hasKey ? "🔑" : "❌";
+
+document.getElementById("inventory")
+.textContent=
+items.length ?
+items.join(" • ") :
+"Nothing yet.";
+
+}
+
+
+function render() {
+
+const place=locations[location];
+
+document.getElementById("locationIcon")
+.textContent=place.icon;
+
+document.getElementById("locationName")
+.textContent=place.name;
+
+document.getElementById("description")
+.textContent=place.description;
+
+const actions=
+document.getElementById("actions");
+
+actions.innerHTML="";
+
+place.actions.forEach(action=>{
+
+const button=
+document.createElement("button");
+
+button.className="action";
+
+button.textContent=action[0];
+
+button.onclick=()=>doAction(action[1]);
+
+actions.appendChild(button);
+
+});
+
+document.getElementById("message")
+.textContent="";
+
+update();
+
+}
+
+
+function doAction(action) {
+
+if(action==="foodClue") {
+
+if(!items.includes("📝 Mall Note")) {
+
+location="foodClue";
+
+} else {
+
+document.getElementById("message")
+.textContent=
+"You already searched here.";
+
+}
+
+}
+
+else if(action==="arcadeClue") {
+
+if(!items.includes("🕹️ Arcade Clue")) {
+
+location="arcadeClue";
+
+} else {
+
+document.getElementById("message")
+.textContent=
+"You already checked this machine.";
+
+}
+
+}
+
+else if(action==="cinemaClue") {
+
+if(!hasKey) {
+
+location="cinemaClue";
+
+} else {
+
+document.getElementById("message")
+.textContent=
+"The booth is empty now.";
+
+}
+
+}
+
+else if(action==="takeFood") {
+
+if(!items.includes("📝 Mall Note")) {
+
+items.push("📝 Mall Note");
+
+clues++;
+
+}
+
+location="food";
+
+}
+
+else if(action==="takeArcade") {
+
+if(!items.includes("🕹️ Arcade Clue")) {
+
+items.push("🕹️ Arcade Clue");
+
+clues++;
+
+}
+
+location="arcade";
+
+}
+
+else if(action==="takeKey") {
+
+hasKey=true;
+
+items.push("🔑 Silver Key");
+
+clues++;
+
+location="cinema";
+
+}
+
+else {
+
+location=action;
+
+}
+
+if(
+action==="entrance" &&
+hasKey &&
+clues>=3
+) {
+
+clearInterval(timer);
+
+document.getElementById("finalTime")
+.textContent=
+"You escaped with " +
+time +
+" seconds left!";
+
+show("win");
+
+return;
+
+}
+
+render();
+
+}
+
+
+function home() {
+
+clearInterval(timer);
+
+show("home");
+
+}
+
+</script>
+
+</body>
+</html>
